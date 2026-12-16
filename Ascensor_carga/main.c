@@ -15,13 +15,12 @@ int main (void){
     
     params_t params;
     estados_t estado = homing;
-    estados_t (*fsm[])(params_t *params) = {f_homing, f_standby, f_open, f_check_weight, f_alarm, f_config, f_go_up, f_go_down};
+    estados_t (*fsm[])(params_t *params) = {f_homing, f_standby,f_close, f_open, f_check_weight, f_alarm, f_config, f_go_up, f_go_down};
     params = f_inicio();
     while(1) estado = (*fsm[estado])(&params);
 
 
 }
-
 
 
 

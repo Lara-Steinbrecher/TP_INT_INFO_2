@@ -70,8 +70,10 @@ estados_t f_standby(params_t *params){
 
     int bt_press = 0;
     bt_press = gpio_get(BOTON); // tiene pull up asi que cuando no esta presionado es un 1
+    sleep_ms(200);
+    bt_press = gpio_get(BOTON);
     if(bt_press == 1){
-        sleep_ms(200);
+        
         return standby;
     }
     else 
@@ -107,7 +109,7 @@ estados_t f_check_weight(params_t *params){
     }
     else if (weight >= set_weight ){
         if (set_weight == 0){ 
-            return check_weight;
+            return config;
         }
         else
         {
@@ -116,7 +118,7 @@ estados_t f_check_weight(params_t *params){
     }
     else if (weight < set_weight) // Este if hay que modificarlo porque nunca van a ser con exactitud iguales, tengo que poner un rango
     {
-        return config;
+        return check_weight;
     }
     
 }
@@ -159,6 +161,7 @@ estados_t f_config(params_t *params){
     tiempo_inicio = params -> time;
     pantalla_configurada(tiempo_inicio);
 
+    
     if (gpio_get(GPIO_WEIGHT_WATCH_PIN) == 0 && gpio_get(GPIO_LVL_WATCH_PIN) == 0) {
 
         // cuando estan presionados son iguales a 0

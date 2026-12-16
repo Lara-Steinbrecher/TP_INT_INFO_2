@@ -83,6 +83,7 @@ void ssd1306_config(){
 
 
 int f_check(void){
+    
     if (gpio_get(Fin_1) == 0)
     {
         gpio_put(Led_piso0, 0);
@@ -95,7 +96,7 @@ int f_check(void){
     {
         gpio_put(Led_piso0, 0);
         gpio_put(Led_piso1, 0);
-        gpio_put(Led_piso2, 2);
+        gpio_put(Led_piso2, 1);
         return 2;
     }
     else
