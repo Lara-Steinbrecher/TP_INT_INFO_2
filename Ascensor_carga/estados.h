@@ -18,13 +18,13 @@ typedef enum {
 
 params_t f_inicio(void);
 estados_t f_homing(params_t *params);
-estados_t f_standby(void);
-estados_t f_close(void);
+estados_t f_standby(params_t *params);
+estados_t f_close(params_t *params);
 estados_t f_open(params_t *params);
 estados_t f_check_weight(params_t *params);
-estados_t f_alarm(void);
-estados_t f_config(void);
-estados_t f_go_up(void);
-estados_t f_go_down(void);
+estados_t f_alarm(params_t *params);
+estados_t f_config(params_t *params);
+estados_t f_go_up(params_t *params);
+estados_t f_go_down(params_t *params);
 
 #endif
