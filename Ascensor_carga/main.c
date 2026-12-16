@@ -25,32 +25,3 @@ int main (void){
 
 
 
-
-/*
-int main(void) {
-
-    stdio_init_all();
-
-    
-    // Escribir texto
-    ssd1306_draw_string(&pantalla, 0, 40, 1, "<*)))><");
-
-    // Enviar imagen a la pantalla
-    ssd1306_show(&pantalla);
-
-    hx711_init();
-
-    sleep_ms(2000);
-
-    while (true) {
-
-        long crudo = hx711_read();
-
-        int lectura = (crudo / 100) + 174;
-
-        printf("%d \n", lectura);
-}
-
-    return 0;
-}
-*/

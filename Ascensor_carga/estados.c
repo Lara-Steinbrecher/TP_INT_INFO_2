@@ -25,12 +25,13 @@ params_t f_inicio(void){
     sleep_ms(2000);
     ssd1306_config();
     params_t plinplin;
-    plinplin.limit  = 300; //limite en gramos
+    plinplin.limit  = 400; //limite en gramos
     plinplin.set_weight = 0; //por ahora el set weight va a estar en 0
     plinplin.flag = 0;
     plinplin.set_lvl = 0;
     plinplin.time = 0;
-    
+    plinplin.j = 0;
+    plinplin.i = 0;
     plinplin.lvl = f_check(); //chequea el nivel actual y lo retorna
     return plinplin;
 
@@ -87,17 +88,35 @@ estados_t f_open(params_t *params){
     // poner aca en pantalla: Puerta abierta
     pantalla_abierta();
 
-    sleep_ms(30000); // 30 segundos
-
-    return check_weight;
+    uint64_t tiempo_inicio;
+    int flag = params -> flag; // uso la flag para evitar guardar constantemente el tiempo, solo se tiene que guardar la primera vez que entro en config
+    
+    if( flag == 0){
+        tiempo_inicio = time_us_64();
+        params -> time = tiempo_inicio;
+        params -> flag = 1;
+    }
+    
+    tiempo_inicio = params -> time;
+    if (time_us_64() - tiempo_inicio >= 5000000) {
+        // Pasaron 5 segundos poner en pantalla
+        
+        params -> flag = 0;  // Salgo de config, asi que flag vuelve a ser 0
+        return check_weight;
+    }
+    return open;
+    
 }
 
 estados_t f_check_weight(params_t *params){
 
     
+    sleep_ms(2000);
     
     long crudo = hx711_read();
-    int weight = (crudo / 100) + 174;
+
+
+    int weight = (crudo - (-16800))/841;
     unsigned int set_weight = params -> set_weight ;
     int limit = params -> limit; // el limite esta puesto en init
 
@@ -107,16 +126,17 @@ estados_t f_check_weight(params_t *params){
     {
         return alarm;
     }
-    else if (weight >= set_weight ){
-        if (set_weight == 0){ 
-            return config;
-        }
-        else
-        {
-            return close;
-        }
+    else if (weight == 0 ){
+    
+        return config;
+        
+        
     }
-    else if (weight < set_weight) // Este if hay que modificarlo porque nunca van a ser con exactitud iguales, tengo que poner un rango
+    else if (weight >= set_weight)
+    {
+        return close;
+    }
+    else if (weight < set_weight) 
     {
         return check_weight;
     }
@@ -137,18 +157,10 @@ estados_t f_alarm(params_t *params){
 }
 
 estados_t f_config(params_t *params){
-    /* 
-    Aca va a pedirle el piso al usuario y el peso
-    el piso se guarda en set_level y el peso en set_weight
-    la idea es que aparesca en la pantalla y lo controle por botones
-    tengo que generar un evento en el que empiece a correr un tiempo, 
-    si llega a 30 segundos, entonces retorno close door
-    si es interrumpido antes por el seteo del usuario 
-    envio los parametros nuevos y retorno check weight
-    */
 
     
-
+    int j = params -> j;
+    int i = params -> i;
     uint64_t tiempo_inicio;
     int flag = params -> flag; // uso la flag para evitar guardar constantemente el tiempo, solo se tiene que guardar la primera vez que entro en config
     
@@ -159,22 +171,43 @@ estados_t f_config(params_t *params){
     }
     
     tiempo_inicio = params -> time;
-    pantalla_configurada(tiempo_inicio);
+    pantalla_configurada(tiempo_inicio, j,i);
 
+    sleep_ms(100);
     
     if (gpio_get(GPIO_WEIGHT_WATCH_PIN) == 0 && gpio_get(GPIO_LVL_WATCH_PIN) == 0) {
 
-        // cuando estan presionados son iguales a 0
+        
 
-        // aca al haber apretado los botones tengo que hacer algo para poner el peso y el lvl
-        // por ahora los pongo de ref en lvl 2 y peso 150
+        params -> set_lvl = i;
+        params -> set_weight = j;
 
-        params -> set_lvl = 2;
-        params -> set_weight = 150;
+        params -> j = 0;
+        params -> i = 0;
 
         params->flag = 0;
 
         return check_weight;
+    }
+    else if (gpio_get(GPIO_WEIGHT_WATCH_PIN) == 0)
+    {
+        j = j + 100;
+
+        if (j>=900)
+        {
+            j = 0;
+        }
+        
+        params -> j = j;
+    }
+    else if (gpio_get(GPIO_LVL_WATCH_PIN) == 0){
+        i++;
+
+        if (i>=3)
+        {
+            i = 0;
+        }
+        params -> i = i;
     }
     if (time_us_64() - tiempo_inicio >= 30000000) {
         // Pasaron 30 segundos poner en pantalla
@@ -192,10 +225,11 @@ estados_t f_close(params_t *params){
     //en efecto, poner aca la activacion de la puerta :D
 
     pantalla_cerrada();
+    sleep_ms(300);
 
     int set_lvl = params -> set_lvl;
     unsigned int nivel_actual = params -> lvl;
-    // Tengo que de alguna forma comproar el piso actual
+    // Tengo que de alguna forma comprobar el piso actual
     // Para eso tendria que tener fines de carrera, pero no tengo, asi que usare mas botones :C
     
     if (set_lvl == nivel_actual )

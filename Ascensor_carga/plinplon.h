@@ -12,10 +12,12 @@
 #define OLED_SCL 5
 #define OLED_ADDR 0x3C
 
-#define BOTON 14
+
 
 #define GPIO_WEIGHT_WATCH_PIN 15
 #define GPIO_LVL_WATCH_PIN 16 // tiene que ser los botones los cuales el usuario usa para configurar y decir que piso y que peso
+
+#define BOTON 14
 
 #define Fin_1 17
 #define Fin_2 18
@@ -32,7 +34,8 @@ typedef struct {
     int set_lvl; // seteo de piso al que quiero ir
     unsigned int set_weight; // seteo el peso de los paquetes
     uint64_t  time; // tiempo transcurrido desde la ultima accion del usuario
-    
+    int i;
+    int j;
 
 } params_t;
 
@@ -57,7 +60,7 @@ void pantalla_cerrada();
 void pantalla_cpeso(int weight);
 void pantalla_pesada();
 
-void pantalla_configurada(uint64_t time);
+void pantalla_configurada(uint64_t time, int j, int i);
 
 
 
